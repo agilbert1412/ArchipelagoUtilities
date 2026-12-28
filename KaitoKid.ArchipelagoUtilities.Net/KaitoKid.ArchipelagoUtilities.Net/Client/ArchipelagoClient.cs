@@ -77,7 +77,7 @@ namespace KaitoKid.ArchipelagoUtilities.Net.Client
                 return versionResult;
             }
 
-            return new SuccessConnectionResult();
+            return result;
         }
 
         private ConnectionResult TryConnect(ArchipelagoConnectionInfo connectionInfo)
@@ -152,6 +152,7 @@ namespace KaitoKid.ArchipelagoUtilities.Net.Client
             _session.Socket.SocketClosed += SessionSocketClosed;
 
             InitializeDeathLink();
+            HintCacheService.Initialize(Logger, this);
         }
 
         public void Sync()
@@ -470,39 +471,6 @@ namespace KaitoKid.ArchipelagoUtilities.Net.Client
             }
 
             return hintTask.Result;
-        }
-
-        public Hint[] GetMyActiveHints()
-        {
-            if (!MakeSureConnected())
-            {
-                return new Hint[0];
-            }
-
-            return GetHints().Where(x => !x.Found && GetPlayerName(x.FindingPlayer) == _slotData.SlotName).ToArray();
-        }
-
-        private static readonly HintStatus[] _desiredHintStatus = { HintStatus.Priority };
-        private static readonly HintStatus[] _avoidedHintStatus = { HintStatus.Avoid };
-
-        public Hint[] GetMyActiveDesiredHints()
-        {
-            return GetMyActiveHintsMatchingStatus(_desiredHintStatus);
-        }
-
-        public Hint[] GetMyActiveAvoidedHints()
-        {
-            return GetMyActiveHintsMatchingStatus(_avoidedHintStatus);
-        }
-
-        public Hint[] GetMyActiveHintsMatchingStatus(HintStatus[] statusToMatch)
-        {
-            if (!MakeSureConnected())
-            {
-                return new Hint[0];
-            }
-
-            return GetHints().Where(x => !x.Found && GetPlayerName(x.FindingPlayer) == _slotData.SlotName && statusToMatch.Contains(x.Status)).ToArray();
         }
 
         public void ReportGoalCompletion()
@@ -1151,5 +1119,46 @@ namespace KaitoKid.ArchipelagoUtilities.Net.Client
             bouncePacket.Data = data;
             _session.Socket.SendPacketAsync(bouncePacket).FireAndForget();
         }
+
+        #region Obsolete Methods
+
+        [Obsolete("These hint methods have been replaced with using the HintCacheService class, which offers the same feature with better performance.", false)]
+        public Hint[] GetMyActiveHints()
+        {
+            if (!MakeSureConnected())
+            {
+                return new Hint[0];
+            }
+
+            return GetHints().Where(x => !x.Found && GetPlayerName(x.FindingPlayer) == _slotData.SlotName).ToArray();
+        }
+
+        private static readonly HintStatus[] _desiredHintStatus = { HintStatus.Priority };
+        private static readonly HintStatus[] _avoidedHintStatus = { HintStatus.Avoid };
+
+        [Obsolete("These hint methods have been replaced with using the HintCacheService class, which offers the same feature with better performance.", false)]
+        public Hint[] GetMyActiveDesiredHints()
+        {
+            return GetMyActiveHintsMatchingStatus(_desiredHintStatus);
+        }
+
+        [Obsolete("These hint methods have been replaced with using the HintCacheService class, which offers the same feature with better performance.", false)]
+        public Hint[] GetMyActiveAvoidedHints()
+        {
+            return GetMyActiveHintsMatchingStatus(_avoidedHintStatus);
+        }
+
+        [Obsolete("These hint methods have been replaced with using the HintCacheService class, which offers the same feature with better performance.", false)]
+        public Hint[] GetMyActiveHintsMatchingStatus(HintStatus[] statusToMatch)
+        {
+            if (!MakeSureConnected())
+            {
+                return new Hint[0];
+            }
+
+            return GetHints().Where(x => !x.Found && GetPlayerName(x.FindingPlayer) == _slotData.SlotName && statusToMatch.Contains(x.Status)).ToArray();
+        }
+
+#endregion Obsolete Methods
     }
 }
